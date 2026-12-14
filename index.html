@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Faísca English</title>
+  <meta name="description" content="Meu app para estudar inglês no meu ritmo.">
+  <meta name="theme-color" content="#7C3AED">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="blobs" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <main id="app">
+    <!-- PRIMEIRO ACESSO -->
+    <section id="screen-onboard" class="screen">
+      <div class="onboard">
+        <div class="mascot-wrap big" data-mascot></div>
+        <h1 class="title">Hi! I'm <span class="grad-text">Faísca</span> 🔥</h1>
+        <p class="lead">Sou seu dragão de estudos. Vou preparar exercícios no seu nível e subir junto com você!</p>
+        <label class="field">
+          <span>Como posso te chamar?</span>
+          <input id="ob-name" type="text" maxlength="20" placeholder="Seu nome" autocomplete="given-name">
+        </label>
+        <div class="field">
+          <span>Meta de cada dia</span>
+          <div class="chips" id="ob-goal">
+            <button class="chip" data-goal="30">🌱 Leve<br><small>~5 min</small></button>
+            <button class="chip on" data-goal="50">🌿 Normal<br><small>~10 min</small></button>
+            <button class="chip" data-goal="100">🔥 Intensa<br><small>~20 min</small></button>
+          </div>
+        </div>
+        <p class="note">Seu nivelamento deu <b>Básico (A2)</b>, então vamos começar daí. 💜</p>
+        <button class="btn btn-big btn-primary" id="ob-start">Let's go! 🚀</button>
+      </div>
+    </section>
+
+    <!-- INÍCIO -->
+    <section id="screen-home" class="screen">
+      <header class="hero">
+        <button class="icon-btn hero-gear" id="open-settings" aria-label="Configurações">⚙️</button>
+        <div class="hero-row">
+          <div class="mascot-wrap" data-mascot></div>
+          <div>
+            <p class="hero-hi" id="home-hi">Hi!</p>
+            <div class="bubble" id="home-bubble">Ready to learn?</div>
+          </div>
+        </div>
+        <div class="stat-row">
+          <div class="stat"><span class="stat-ico">🔥</span><b id="home-streak">0</b><small>dias seguidos</small></div>
+          <div class="stat"><span class="stat-ico">⭐</span><b id="home-xp">0</b><small>XP total</small></div>
+          <div class="stat"><span class="stat-ico" id="home-level-ico">🌿</span><b id="home-level">A2</b><small>seu nível</small></div>
+        </div>
+      </header>
+
+      <div class="card goal-card">
+        <div class="ring" id="goal-ring"><svg viewBox="0 0 44 44"><circle class="ring-bg" cx="22" cy="22" r="18"/><circle class="ring-fg" id="goal-ring-fg" cx="22" cy="22" r="18"/></svg><span id="goal-pct">0%</span></div>
+        <div class="goal-txt">
+          <b>Meta de hoje</b>
+          <small id="goal-label">0 de 50 XP</small>
+          <div class="lvl-bar"><div id="lvl-fill"></div></div>
+          <small id="lvl-label">Rumo ao próximo nível</small>
+        </div>
+      </div>
+
+      <button class="big-action a-lesson" data-start="normal">
+        <span class="ba-ico">🎯</span>
+        <span class="ba-txt"><b>Lição do dia</b><small>10 exercícios no seu nível</small></span>
+        <span class="ba-go">›</span>
+      </button>
+      <div class="grid-2">
+        <button class="mini-action a-speak" data-go="speak"><span>🎤</span><b>Treinar fala</b><small>Repita e converse</small></button>
+        <button class="mini-action a-listen" data-start="listen"><span>🎧</span><b>Escutar</b><small>Ouça e monte</small></button>
+        <button class="mini-action a-review" data-start="review"><span>🔁</span><b>Revisar erros</b><small id="review-count">0 para revisar</small></button>
+        <button class="mini-action a-words" data-go="words"><span>📚</span><b>Palavras</b><small>Cartões de vocabulário</small></button>
+      </div>
+      <div class="card tip-card" id="tip-card"></div>
+    </section>
+
+    <!-- LIÇÃO -->
+    <section id="screen-lesson" class="screen">
+      <div class="lesson-top">
+        <button class="icon-btn" id="lesson-close" aria-label="Sair">✕</button>
+        <div class="bar"><div id="lesson-bar"></div></div>
+        <span class="combo" id="combo"></span>
+      </div>
+      <div id="lesson-body" class="lesson-body"></div>
+      <div id="feedback" class="feedback"></div>
+    </section>
+
+    <!-- RESULTADO -->
+    <section id="screen-result" class="screen">
+      <div class="result" id="result-body"></div>
+    </section>
+
+    <!-- FALA -->
+    <section id="screen-speak" class="screen">
+      <h2 class="page-title">🎤 Treinar fala</h2>
+      <p class="page-sub">Ninguém está ouvindo além de mim. Pode errar à vontade! 💜</p>
+      <div class="tabs" id="speak-tabs">
+        <button class="tab on" data-tab="repeat">Repetir frases</button>
+        <button class="tab" data-tab="talk">Conversa</button>
+      </div>
+      <div id="speak-body"></div>
+    </section>
+
+    <!-- PALAVRAS -->
+    <section id="screen-words" class="screen">
+      <h2 class="page-title">📚 Palavras</h2>
+      <p class="page-sub" id="words-sub">Toque no cartão para virar.</p>
+      <div class="chips scroll" id="words-filter"></div>
+      <div id="words-body"></div>
+    </section>
+
+    <!-- PROGRESSO -->
+    <section id="screen-progress" class="screen">
+      <h2 class="page-title">📊 Meu progresso</h2>
+      <div id="progress-body"></div>
+    </section>
+  </main>
+
+  <nav class="tabbar" id="tabbar">
+    <button data-go="home" class="on"><span>🏠</span>Início</button>
+    <button data-go="speak"><span>🎤</span>Falar</button>
+    <button data-go="words"><span>📚</span>Palavras</button>
+    <button data-go="progress"><span>📊</span>Progresso</button>
+  </nav>
+
+  <!-- CONFIGURAÇÕES -->
+  <div class="modal" id="settings" hidden>
+    <div class="sheet">
+      <div class="sheet-head"><h3>⚙️ Configurações</h3><button class="icon-btn" id="close-settings" aria-label="Fechar">✕</button></div>
+      <label class="field"><span>Seu nome</span><input id="set-name" type="text" maxlength="20"></label>
+      <div class="field"><span>Meta diária</span>
+        <div class="chips" id="set-goal">
+          <button class="chip" data-goal="30">🌱 30 XP</button>
+          <button class="chip" data-goal="50">🌿 50 XP</button>
+          <button class="chip" data-goal="100">🔥 100 XP</button>
+        </div>
+      </div>
+      <div class="field"><span>Sotaque da voz</span>
+        <div class="chips" id="set-accent">
+          <button class="chip" data-accent="en-GB">🇬🇧 Britânico</button>
+          <button class="chip" data-accent="en-US">🇺🇸 Americano</button>
+        </div>
+      </div>
+      <label class="field"><span>Velocidade da voz: <b id="rate-val">0.9</b></span>
+        <input id="set-rate" type="range" min="0.5" max="1.2" step="0.1"></label>
+      <label class="switch"><input type="checkbox" id="set-sound"><span>Sons de acerto e erro</span></label>
+      <label class="switch"><input type="checkbox" id="set-autoplay"><span>Ler a frase certa em voz alta</span></label>
+      <label class="switch"><input type="checkbox" id="set-speaklesson"><span>Incluir exercício de fala nas lições</span></label>
+      <div class="field"><span>Nível atual (o app ajusta sozinho)</span>
+        <div class="chips" id="set-level"></div>
+      </div>
+      <div class="field"><span>Cópia de segurança</span>
+        <div class="row-btns">
+          <button class="btn btn-soft" id="backup-export">💾 Salvar cópia</button>
+          <button class="btn btn-soft" id="backup-import">📂 Restaurar</button>
+          <input type="file" id="backup-file" accept=".json,application/json" hidden>
+        </div>
+        <small class="muted">Guarde a cópia no Google Drive. Se trocar de celular, é só restaurar.</small>
+      </div>
+      <button class="btn btn-danger-soft" id="reset-all">Apagar todo o progresso</button>
+      <p class="muted center small">Faísca English · feito com 💜 para você</p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
